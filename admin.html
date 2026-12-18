@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Cabinet — Dr SARA ADERBAZ (Dermatologue, Safi)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#admin-main-content">Aller au contenu principal</a>
+
+  <!-- Écran de connexion (Démonstration) -->
+  <section id="login-view" class="login-page" aria-label="Connexion à l'espace cabinet">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-icon" aria-hidden="true" style="width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(135deg, #0f4c81, #1e6bb8); color: #fff; display: grid; place-items: center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v20M2 12h20" />
+          </svg>
+        </span>
+        <div>
+          <h1 style="font-size: 1.25rem; margin-bottom: 0.15rem;">Espace Cabinet Médical</h1>
+          <p class="text-muted" style="margin: 0; font-size: 0.88rem;">
+            Dr Khalid Debbagh — Dermatologue, Safi
+          </p>
+        </div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-username">Identifiant</label>
+          <input
+            type="text"
+            id="login-username"
+            class="form-control"
+            placeholder="Ex. dr.debbagh ou secretaire"
+            autocomplete="username"
+            aria-describedby="error-login-username"
+            required
+          />
+          <div class="field-error" id="error-login-username" role="alert"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Mot de passe</label>
+          <input
+            type="password"
+            id="login-password"
+            class="form-control"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            aria-describedby="error-login-password"
+            required
+          />
+          <div class="field-error" id="error-login-password" role="alert"></div>
+        </div>
+
+        <div id="login-error-banner" class="alert alert-error" hidden role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Se connecter à l’espace cabinet
+        </button>
+      </form>
+
+      <div class="demo-accounts">
+        <p class="demo-accounts-title">Accès rapide (démonstration)</p>
+        <div class="demo-buttons">
+          <button type="button" id="demo-doctor-btn" class="btn btn-secondary btn-sm">
+            Médecin (Dr Debbagh)
+          </button>
+          <button type="button" id="demo-secretary-btn" class="btn btn-secondary btn-sm">
+            Secrétaire médicale
+          </button>
+        </div>
+        <p class="form-hint" style="margin: 0.65rem 0 0;">
+          Identifiants : <code>dr.debbagh</code> / <code>dermato2026</code> ou <code>secretaire</code> / <code>cabinet2026</code>
+        </p>
+      </div>
+
+      <div style="margin-top: 1.25rem; text-align: center;">
+        <a href="index.html" class="btn btn-ghost btn-sm">← Retour au portail patients</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interface Principale Cabinet -->
+  <div id="admin-app" class="admin-shell" hidden>
+    <aside class="admin-sidebar" aria-label="Menu de l'espace cabinet">
+      <div class="sidebar-brand">
+        <span style="width: 38px; height: 38px; border-radius: 8px; background: #1e6bb8; color: #fff; display: grid; place-items: center; flex-shrink: 0;" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v20M2 12h20" />
+          </svg>
+        </span>
+        <div>
+          <h2>Cabinet Debbagh</h2>
+          <span>Dermatologie — Safi</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Sections de gestion">
+        <button type="button" class="nav-tab-btn is-active" data-tab="dashboard" role="tab" aria-selected="true">
+          <span>Tableau de bord</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="appointments" role="tab" aria-selected="false">
+          <span>Rendez-vous</span>
+          <span class="nav-badge" id="pending-count-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="patients" role="tab" aria-selected="false">
+          <span>Patients</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="consultations" role="tab" aria-selected="false">
+          <span>Consultations &amp; Ordonnances</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <strong id="session-user-name">—</strong>
+          <span id="session-user-role">—</span>
+        </div>
+        <a href="index.html" class="btn btn-secondary btn-sm" style="width: 100%;">
+          Voir le site public
+        </a>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm" style="width: 100%; color: #e2e8f0;">
+          Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="page-title">Tableau de bord</h1>
+          <p id="today-date-label" class="text-muted" style="margin: 0; font-size: 0.88rem;"></p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="reset-demo-btn" class="btn btn-ghost btn-sm">
+            Réinitialiser démo
+          </button>
+          <button type="button" id="quick-new-rdv-btn" class="btn btn-primary btn-sm">
+            + Nouveau rendez-vous
+          </button>
+        </div>
+      </header>
+
+      <main id="admin-main-content" class="admin-content">
+        <!-- Onglet 1 : Tableau de bord -->
+        <section id="panel-dashboard" class="tab-panel" role="tabpanel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Rendez-vous du jour</div>
+              <div class="kpi-value" id="kpi-today">0</div>
+              <div class="kpi-sub">Consultations prévues aujourd’hui</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">En attente</div>
+              <div class="kpi-value" id="kpi-pending" style="color: var(--color-warning);">0</div>
+              <div class="kpi-sub">Demandes à confirmer</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total patients</div>
+              <div class="kpi-value" id="kpi-patients">0</div>
+              <div class="kpi-sub">Dossiers enregistrés</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Consultations</div>
+              <div class="kpi-value" id="kpi-consultations" style="color: var(--color-accent);">0</div>
+              <div class="kpi-sub">Notes et ordonnances</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; margin: 0;">Agenda du jour</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="appointments">
+                  Tout voir →
+                </button>
+              </div>
+              <div id="dashboard-today-list"></div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.1rem; margin: 0;">Demandes en attente</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-tab="appointments">
+                  Gérer →
+                </button>
+              </div>
+              <div id="dashboard-pending-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Onglet 2 : Rendez-vous -->
+        <section id="panel-appointments" class="tab-panel" role="tabpanel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="form-group">
+                <label class="form-label" for="filter-rdv-date">Filtrer par date</label>
+                <input type="date" id="filter-rdv-date" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-rdv-status">Statut</label>
+                <select id="filter-rdv-status" class="form-control">
+                  <option value="all">Tous les statuts</option>
+                  <option value="pending">En attente</option>
+                  <option value="confirmed">Confirmés</option>
+                  <option value="completed">Terminés</option>
+                  <option value="cancelled">Annulés</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-rdv-search">Recherche patient</label>
+                <input
+                  type="search"
+                  id="filter-rdv-search"
+                  class="form-control"
+                  placeholder="Nom ou téléphone..."
+                />
+              </div>
+              <button type="button" id="filter-rdv-today-btn" class="btn btn-secondary btn-sm">
+                Aujourd’hui
+              </button>
+              <button type="button" id="filter-rdv-clear-btn" class="btn btn-ghost btn-sm">
+                Toutes les dates
+              </button>
+            </div>
+            <button type="button" id="add-rdv-btn" class="btn btn-primary btn-sm">
+              + Ajouter un rendez-vous
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Heure</th>
+                  <th>Patient</th>
+                  <th>Téléphone</th>
+                  <th>Motif</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Onglet 3 : Patients -->
+        <section id="panel-patients" class="tab-panel" role="tabpanel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-filters" style="flex: 1;">
+              <div class="form-group" style="min-width: 260px; flex: 1; max-width: 420px;">
+                <label class="form-label" for="patient-search-input">Rechercher un patient</label>
+                <input
+                  type="search"
+                  id="patient-search-input"
+                  class="form-control"
+                  placeholder="Nom, téléphone, e-mail ou ville..."
+                />
+              </div>
+            </div>
+            <button type="button" id="add-patient-btn" class="btn btn-primary btn-sm">
+              + Ajouter un patient
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Téléphone</th>
+                  <th>Naissance</th>
+                  <th>Allergies / Notes</th>
+                  <th>Visites</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patients-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Onglet 4 : Consultations & Ordonnances -->
+        <section id="panel-consultations" class="tab-panel" role="tabpanel" hidden>
+          <div class="consultation-layout">
+            <div class="card consultation-form-card">
+              <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">
+                Nouvelle consultation &amp; ordonnance
+              </h2>
+              <form id="consultation-form" novalidate>
+                <div class="form-row-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+                  <div class="form-group">
+                    <label class="form-label" for="cons-patient">
+                      Patient <span class="required-mark">*</span>
+                    </label>
+                    <select
+                      id="cons-patient"
+                      class="form-control"
+                      aria-describedby="error-cons-patient"
+                      required
+                    ></select>
+                    <div class="field-error" id="error-cons-patient" role="alert"></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cons-date">
+                      Date <span class="required-mark">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      id="cons-date"
+                      class="form-control"
+                      aria-describedby="error-cons-date"
+                      required
+                    />
+                    <div class="field-error" id="error-cons-date" role="alert"></div>
+                  </div>
+                </div>
+
+                <input type="hidden" id="cons-appointment-id" />
+
+                <div class="form-group">
+                  <label class="form-label" for="cons-motif">
+                    Motif de la visite <span class="required-mark">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="cons-motif"
+                    class="form-control"
+                    placeholder="Ex. Contrôle dermatologique, eczéma..."
+                    aria-describedby="error-cons-motif"
+                    required
+                  />
+                  <div class="field-error" id="error-cons-motif" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cons-diagnostic">Diagnostic</label>
+                  <input
+                    type="text"
+                    id="cons-diagnostic"
+                    class="form-control"
+                    placeholder="Ex. Dermatite atopique modérée"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cons-notes">
+                    Notes cliniques <span class="text-muted">(usage interne, non imprimées)</span>
+                  </label>
+                  <textarea
+                    id="cons-notes"
+                    rows="2"
+                    class="form-control"
+                    placeholder="Observations cliniques, évolution, examens..."
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                    <span class="form-label">Ordonnance (médicaments &amp; soins)</span>
+                    <button type="button" id="add-med-row-btn" class="btn btn-secondary btn-sm">
+                      + Ajouter une ligne
+                    </button>
+                  </div>
+                  <div id="prescription-rows"></div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                  <button type="submit" class="btn btn-primary">
+                    Enregistrer la consultation
+                  </button>
+                  <button type="button" id="print-ordonnance-btn" class="btn btn-secondary">
+                    🖨️ Imprimer l’ordonnance
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Aperçu imprimable de l'ordonnance -->
+            <div>
+              <div class="ordonnance-sheet" id="ordonnance-preview" aria-label="Aperçu de l'ordonnance imprimable">
+                <div class="ord-header">
+                  <div class="ord-doctor">
+                    <h3>Dr Khalid Debbagh</h3>
+                    <p><strong>Spécialiste en Dermatologie &amp; Vénéréologie</strong></p>
+                    <p>42 Avenue Mohammed V, Résidence Al Amal, 2e étage, Safi</p>
+                    <p>Tél. : 05 24 62 45 10 / 06 61 48 92 30</p>
+                  </div>
+                  <div class="ord-meta">
+                    <p><strong>Safi, Maroc</strong></p>
+                    <p>INPE : 041028934</p>
+                    <p id="ord-preview-date">Date : —</p>
+                  </div>
+                </div>
+
+                <div class="ord-patient-bar">
+                  <span><strong>Patient(e) :</strong> <span id="ord-preview-patient">—</span></span>
+                  <span id="ord-preview-phone"></span>
+                </div>
+
+                <h4 class="ord-title">Ordonnance</h4>
+
+                <ol class="ord-list" id="ord-preview-list">
+                  <li class="text-muted">Ajoutez un traitement pour prévisualiser l’ordonnance.</li>
+                </ol>
+
+                <div class="ord-footer">
+                  <span>Merci de respecter la durée du traitement prescrite.</span>
+                  <div class="ord-signature">
+                    <div class="ord-signature-box"></div>
+                    <span>Signature &amp; cachet du médecin</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historique des consultations enregistrées -->
+          <div class="card consultations-history-card" style="margin-top: 1.5rem;">
+            <h2 style="font-size: 1.1rem; margin-bottom: 1rem;">Dernières consultations enregistrées</h2>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Motif / Diagnostic</th>
+                    <th>Prescriptions</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="consultations-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modale Rendez-vous (Ajouter / Modifier) -->
+  <div id="rdv-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rdv-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="rdv-modal-title">Modifier le rendez-vous</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="rdv-modal" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="rdv-modal-form" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="modal-rdv-id" />
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-patient-select">Patient enregistré <span class="text-muted">(optionnel)</span></label>
+            <select id="modal-rdv-patient-select" class="form-control">
+              <option value="">— Saisie libre ou nouveau patient —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-name">Nom du patient <span class="required-mark">*</span></label>
+            <input type="text" id="modal-rdv-name" class="form-control" aria-describedby="error-modal-rdv-name" required />
+            <div class="field-error" id="error-modal-rdv-name" role="alert"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-phone">Téléphone <span class="required-mark">*</span></label>
+            <input type="tel" id="modal-rdv-phone" class="form-control" aria-describedby="error-modal-rdv-phone" required />
+            <div class="field-error" id="error-modal-rdv-phone" role="alert"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-motif">Motif <span class="required-mark">*</span></label>
+            <select id="modal-rdv-motif" class="form-control" aria-describedby="error-modal-rdv-motif" required></select>
+            <div class="field-error" id="error-modal-rdv-motif" role="alert"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="modal-rdv-date">Date <span class="required-mark">*</span></label>
+              <input type="date" id="modal-rdv-date" class="form-control" aria-describedby="error-modal-rdv-date" required />
+              <div class="field-error" id="error-modal-rdv-date" role="alert"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-rdv-time">Créneau <span class="required-mark">*</span></label>
+              <select id="modal-rdv-time" class="form-control" aria-describedby="error-modal-rdv-time" required></select>
+              <div class="field-error" id="error-modal-rdv-time" role="alert"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-status">Statut</label>
+            <select id="modal-rdv-status" class="form-control">
+              <option value="pending">En attente</option>
+              <option value="confirmed">Confirmé</option>
+              <option value="completed">Terminé</option>
+              <option value="cancelled">Annulé</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-rdv-notes">Notes</label>
+            <textarea id="modal-rdv-notes" rows="2" class="form-control"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="rdv-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Patient (Ajouter / Modifier) -->
+  <div id="patient-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="patient-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="patient-modal-title">Fiche patient</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="patient-modal" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="patient-modal-form" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="modal-patient-id" />
+          <div class="form-group">
+            <label class="form-label" for="modal-patient-name">Nom complet <span class="required-mark">*</span></label>
+            <input type="text" id="modal-patient-name" class="form-control" aria-describedby="error-modal-patient-name" required />
+            <div class="field-error" id="error-modal-patient-name" role="alert"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="modal-patient-phone">Téléphone <span class="required-mark">*</span></label>
+              <input type="tel" id="modal-patient-phone" class="form-control" aria-describedby="error-modal-patient-phone" required />
+              <div class="field-error" id="error-modal-patient-phone" role="alert"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-patient-birth">Date de naissance</label>
+              <input type="date" id="modal-patient-birth" class="form-control" />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="modal-patient-email">E-mail</label>
+              <input type="email" id="modal-patient-email" class="form-control" aria-describedby="error-modal-patient-email" />
+              <div class="field-error" id="error-modal-patient-email" role="alert"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modal-patient-city">Ville</label>
+              <input type="text" id="modal-patient-city" class="form-control" value="Safi" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-patient-allergies">Allergies / Antécédents</label>
+            <input type="text" id="modal-patient-allergies" class="form-control" placeholder="Ex. Pénicilline, eczéma atopique..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-patient-notes">Notes dossier</label>
+            <textarea id="modal-patient-notes" rows="2" class="form-control"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="patient-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer la fiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Historique des visites d'un patient -->
+  <div id="history-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="history-modal-title">Historique des visites</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="history-modal" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body" id="history-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="history-modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
